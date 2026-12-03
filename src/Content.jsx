@@ -93,5 +93,5 @@ export function Contact() {
 }
 
 export function Footer() {
-  return <footer><div className="shell footer-inner"><div className="footer-brands"><img src={asset('vitalize.png')} alt="Vitalize" width="85" height="45" loading="lazy" /><img src={asset('splash.png')} alt="SplashH₂O" width="110" height="48" loading="lazy" /></div><p>© {new Date().getFullYear()} Vitalize · Container Water Tek (Pty) Ltd</p><a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a></div></footer>;
+  return <footer><div className="shell footer-inner"><p>© {new Date().getFullYear()} Vitalize · Container Water Tek (Pty) Ltd</p><a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a></div></footer>;
 }
