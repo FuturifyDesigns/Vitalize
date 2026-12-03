@@ -70,13 +70,23 @@ export function Contact() {
 
   return <section id="contact" className="contact" aria-labelledby="contact-title">
     <div className="shell section contact-inner" data-reveal>
-      <div><p className="eyebrow">Contact Vitalize</p><h2 id="contact-title">Find us in Gaborone.</h2><address><strong>Container Water Tek (Pty) Ltd</strong><br />Plot 68, Unit 8, Gaborone International Commerce Park<br />P.O. Box 550493, Mogoditshane, Botswana</address><a href="mailto:info@vitalize.co.bw">info@vitalize.co.bw</a><div className="phones"><a href="tel:+2673911399">+267 391 1399</a><a href="tel:+2673187879">+267 318 7879</a><a href="tel:+26771317882">+267 71 317 882</a><a href="tel:+26772113614">+267 72 113 614</a></div><a href="https://www.google.com/maps/search/?api=1&amp;query=Gaborone+International+Commerce+Park+Plot+68+Unit+8" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
+      <div>
+        <p className="eyebrow">Contact Vitalize</p>
+        <h2 id="contact-title">Find us in Gaborone.</h2>
+        <address><strong>Container Water Tek (Pty) Ltd</strong><br />Plot 68, Unit 8, Gaborone International Commerce Park<br />P.O. Box 550493, Mogoditshane, Botswana</address>
+        <a href="mailto:info@vitalize.co.bw">info@vitalize.co.bw</a>
+        <div className="phones"><a href="tel:+2673911399">+267 391 1399</a><a href="tel:+2673187879">+267 318 7879</a><a href="tel:+26771317882">+267 71 317 882</a><a href="tel:+26772113614">+267 72 113 614</a></div>
+        <div className="contact-map">
+          <iframe title="Map pin for Vitalize at Gaborone International Commerce Park" src="https://maps.google.com/maps?q=Gaborone+International+Commerce+Park+Plot+68+Unit+8&z=15&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Gaborone+International+Commerce+Park+Plot+68+Unit+8" target="_blank" rel="noopener noreferrer">Get directions ↗</a>
+      </div>
       <form id="contact-form" onSubmit={submitContact} className="contact-form">
         <div className="fields"><label>First name<input name="first" autoComplete="given-name" required maxLength="80" /></label><label>Last name<input name="last" autoComplete="family-name" required maxLength="80" /></label></div>
         <label>Email<input type="email" name="email" autoComplete="email" required maxLength="150" /></label>
         <label>Subject<select name="subject" defaultValue={subject}><option>General enquiry</option><option>Custom label enquiry</option><option>Bulk water enquiry</option><option>Equipment enquiry</option></select></label>
         <label>Message<textarea name="message" required rows="4" maxLength="1500" /></label>
-        <button className="button primary" type="submit">Continue to email <span aria-hidden="true">↗</span></button>
+        <button className="button primary" type="submit">Submit</button>
       </form>
     </div>
   </section>;

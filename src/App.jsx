@@ -113,7 +113,7 @@ function Shop({ featured = false }) {
 }
 
 function Home() {
-  return <><ClientMarquee /><Shop featured /><CustomLabels /><section className="shell section home-story" data-reveal><div><p className="eyebrow">Made in Gaborone</p><h2>Bottled in Botswana.</h2><p>See where SplashH₂O comes from and how we purify and bottle our water on site.</p><a className="button primary" href={pages.about.href}>Explore our story <span aria-hidden="true">↗</span></a></div><img src={asset('factory-3.webp')} alt="Bottles moving through Vitalize’s Gaborone production line" width="600" height="400" loading="lazy" /></section></>;
+  return <><ClientMarquee /><Shop featured /><CustomLabels /><section className="shell section home-story" data-reveal><div><p className="eyebrow">Everyday refreshment</p><h2>Pure water. Pure joy.</h2><p>SplashH₂O is purified still water made for the moments that keep you going — crisp, clean and ready whenever you reach for it.</p><a className="button primary" href={pages.about.href}>Explore our story <span aria-hidden="true">↗</span></a></div><video className="home-story-video" src={asset('splash-moment.mp4')} autoPlay muted loop playsInline poster={asset('factory-3.webp')} aria-label="Woman enjoying SplashH₂O still water" /></section></>;
 }
 
 export default function App({ current }) {
