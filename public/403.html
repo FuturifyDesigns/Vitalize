@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef8fb">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Access denied | Vitalize Botswana</title>
+  <base href="/Vitalize/">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#0b2847; --blue:#096a93; --muted:#425c70; --line:#dce8ee; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      color: var(--navy); font: 1rem/1.55 "DM Sans", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, #d9f3fa 0%, transparent 42%),
+        linear-gradient(180deg, #f7fcfe 0%, #eef8fb 100%);
+      padding: 28px 18px;
+    }
+    main {
+      width: min(560px, 100%);
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: clamp(28px, 6vw, 48px);
+      box-shadow: 0 18px 50px #0b284712;
+    }
+    .brands { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brands img { display: block; object-fit: contain; }
+    .code {
+      display: inline-block; margin: 0 0 12px; padding: 6px 12px;
+      border-radius: 999px; background: #fff0f3; color: #a11f3a;
+      font: 800 .78rem/1 Manrope, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 12px; font: 800 clamp(2rem, 7vw, 3rem)/1.05 Manrope, Arial, sans-serif;
+      letter-spacing: -.04em;
+    }
+    p { margin: 0 auto 24px; max-width: 38ch; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    a.button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; padding: 12px 20px; border-radius: 999px; text-decoration: none;
+      font-weight: 700; font-size: .93rem;
+    }
+    .primary { background: var(--navy); color: #fff; }
+    .primary:hover { background: #13547a; }
+    .secondary { background: #fff; color: var(--navy); border: 1px solid #b9d9e3; }
+    .secondary:hover { background: #eaf8fb; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brands">
+      <img src="assets/vitalize.png" alt="Vitalize" width="54" height="62">
+      <img src="assets/splash.png" alt="SplashH₂O" width="110" height="48">
+    </div>
+    <p class="code">Error 403</p>
+    <h1>You don’t have access here.</h1>
+    <p>This page is restricted. If you think that’s a mistake, go back home or contact the Vitalize team.</p>
+    <div class="actions">
+      <a class="button primary" href="./">Back home</a>
+      <a class="button secondary" href="contact.html">Contact us</a>
+    </div>
+  </main>
+</body>
+</html>
