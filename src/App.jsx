@@ -58,10 +58,9 @@ function PageHero({ page, home }) {
 }
 
 function ClientMarquee() {
-  const [paused, setPaused] = useState(false);
   return <section className="supplied" data-reveal aria-labelledby="supplied-title">
-    <div className="shell supplied-head"><h2 id="supplied-title">Brands, organisations and events we’ve supplied</h2><button type="button" id="marquee-toggle" className="motion-button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Play logos' : 'Pause logos'}</button></div>
-    <div className="marquee" data-paused={paused ? '' : undefined}><div className="marquee-track">
+    <div className="shell supplied-head"><h2 id="supplied-title">Brands, organisations and events we’ve supplied</h2></div>
+    <div className="marquee"><div className="marquee-track">
       {[false, true].map(duplicate => <ul className="logo-set" key={String(duplicate)} aria-hidden={duplicate ? true : undefined}>
         {logos.map(([slug, name]) => <li key={slug}><img src={asset(`logos/${slug}.png`)} alt={duplicate ? '' : name} width="126" height="46" decoding="async" title={duplicate ? undefined : name} /></li>)}
       </ul>)}
@@ -131,7 +130,7 @@ export default function App({ current }) {
       const root = container.current;
       gsap.from('.site-header', { autoAlpha: 0, y: -16, duration: 0.55, ease: 'power2.out', clearProps: 'all' });
       gsap.from('.hero-step', { autoAlpha: 0, y: 22, duration: 0.72, stagger: 0.1, ease: 'power2.out', delay: 0.08, clearProps: 'all' });
-      gsap.fromTo('.hero-image img', { scale: 1.08, autoAlpha: 0.75 }, { scale: 0.92, autoAlpha: 1, duration: 1.35, ease: 'power2.out' });
+      gsap.fromTo('.hero-image img', { scale: 1.06, autoAlpha: 0.8 }, { scale: 1, autoAlpha: 1, duration: 1.35, ease: 'power2.out' });
       if (!('IntersectionObserver' in window)) return;
 
       const observer = new IntersectionObserver(entries => {
@@ -148,7 +147,7 @@ export default function App({ current }) {
             } else if (target.classList.contains('services')) {
               gsap.from(target.querySelectorAll('.services-heading, .service-item, .services-cta'), { y: 22, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('factory')) {
-              gsap.from(target.querySelectorAll('img'), { y: 18, opacity: 0, scale: 0.97, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
+              gsap.from(target.querySelectorAll('h3, .factory-slideshow'), { y: 22, opacity: 0, duration: 0.65, stagger: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else {
               gsap.from(target, { y: 22, opacity: 0, duration: 0.65, ease: 'power2.out', clearProps: 'transform,opacity' });
             }

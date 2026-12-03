@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { emailDraft } from './quote.js';
 
@@ -72,13 +73,32 @@ function AboutBranch({ branch }) {
   </li>;
 }
 
+function FactorySlideshow() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setIndex(current => (current + 1) % factoryPhotos.length), 3400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <div className="factory" data-reveal>
+    <h3>Inside our Gaborone factory</h3>
+    <div className="factory-slideshow" aria-live="polite">
+      {factoryPhotos.map(([id, description], slide) => (
+        <img key={id} src={asset(`factory-${id}.webp`)} alt={description} width="1200" height="675" loading={slide === 0 ? 'eager' : 'lazy'} className={slide === index ? 'is-active' : undefined} />
+      ))}
+    </div>
+  </div>;
+}
+
 export function About() {
   return <section id="our-story" className="shell section story" aria-labelledby="about-title">
     <div className="story-content">
       <div className="story-heading" data-reveal><p className="eyebrow">About Vitalize</p><h2 id="about-title">Our story</h2><p>Explore each branch to see how we make SplashH₂O in Gaborone.</p><img src={asset('splash.png')} alt="SplashH₂O Still Water" width="200" height="120" loading="lazy" /></div>
       <div className="story-tree"><p className="tree-root">Vitalize Botswana</p><ul className="tree-branches">{branches.map(branch => <AboutBranch key={branch.id} branch={branch} />)}</ul></div>
     </div>
-    <div className="factory" data-reveal><h3>Inside our Gaborone factory</h3><div className="factory-grid">{factoryPhotos.map(([id, description]) => <img key={id} loading="lazy" src={asset(`factory-${id}.webp`)} alt={description} width="400" height="270" />)}</div></div>
+    <FactorySlideshow />
   </section>;
 }
 
@@ -116,5 +136,5 @@ export function Contact() {
 }
 
 export function Footer() {
-  return <footer><div className="shell footer-inner"><p>© {new Date().getFullYear()} Vitalize · Container Water Tek (Pty) Ltd</p><a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a></div></footer>;
+  return <footer><div className="footer-inner"><p>© {new Date().getFullYear()} Vitalize · Container Water Tek (Pty) Ltd</p><a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a></div></footer>;
 }
