@@ -6,7 +6,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   build: {
     rollupOptions: {
-      input: Object.fromEntries(['index', 'products', 'about', 'custom-labels', 'contact'].map(name => [name, fileURLToPath(new URL(`${name}.html`, import.meta.url))])),
+      input: Object.fromEntries(['index', 'offers', 'products', 'about', 'custom-labels', 'contact'].map(name => [name, fileURLToPath(new URL(`${name}.html`, import.meta.url))])),
     },
   },
 });

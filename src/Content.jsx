@@ -22,32 +22,48 @@ const labelSamples = [
   ['thapelo-olopeng', 'Thapelo Olopeng Foundation'], ['aon', 'Aon'],
 ];
 
-const services = [
-  ['Bulk water supply', 'Large-volume SplashH₂O for organisations that need a steady, reliable supply.'],
-  ['Corporate supply', 'Bottled water for offices, staff kitchens, boardrooms and client meetings.'],
-  ['Events', 'Hydration for conferences, weddings, launches and gatherings of every size.'],
-  ['Wholesale distribution', 'Partner with us to stock SplashH₂O across your wholesale network.'],
-  ['Retail distribution', 'Shelf-ready bottled water for shops, convenience stores and local outlets.'],
-  ['Hotel supply', 'Consistent water for guest rooms, conference centres and hotel food & beverage.'],
-  ['Delivery', 'Scheduled delivery to your door, site or venue in and around Gaborone.'],
+export const services = [
+  { id: 'bulk', title: 'Bulk water supply', image: 'service-bulk.jpg', description: 'Large-volume SplashH₂O for organisations that need a steady, reliable supply — from pallet loads to ongoing replenishment.' },
+  { id: 'corporate', title: 'Corporate supply', image: 'service-corporate.jpg', description: 'Bottled water for offices, staff kitchens, boardrooms and client meetings, kept ready where your team works.' },
+  { id: 'events', title: 'Events', image: 'service-events.jpg', description: 'Hydration for conferences, weddings, launches and gatherings of every size, including custom-labelled options.' },
+  { id: 'wholesale', title: 'Wholesale distribution', image: 'service-wholesale.jpg', description: 'Partner with us to stock SplashH₂O across your wholesale network with consistent quality and supply.' },
+  { id: 'retail', title: 'Retail distribution', image: 'service-retail.jpg', description: 'Shelf-ready bottled water for shops, convenience stores and local outlets across Gaborone and beyond.' },
+  { id: 'hotel', title: 'Hotel supply', image: 'service-hotel.jpg', description: 'Consistent water for guest rooms, conference centres and hotel food & beverage programmes.' },
+  { id: 'delivery', title: 'Delivery', image: 'service-delivery.jpg', description: 'Scheduled delivery to your door, site or venue in and around Gaborone — ask us about routes and timing.' },
+];
+
+const footerLinks = [
+  ['Home', './'], ['What we offer', './offers.html'], ['Products', './products.html'],
+  ['About', './about.html'], ['Custom labels', './custom-labels.html'], ['Contact', './contact.html'],
 ];
 
 export function Services() {
-  return <section id="services" className="shell section services" aria-labelledby="services-title" data-reveal>
-    <div className="services-heading">
+  return <section id="services" className="shell section services-page" aria-labelledby="services-title">
+    <div className="services-heading" data-reveal>
       <div><p className="eyebrow">What we offer</p><h2 id="services-title">Supply that fits your scale.</h2></div>
       <p>From one-off events to ongoing distribution, we supply and deliver SplashH₂O across Gaborone and beyond.</p>
     </div>
-    <ul className="services-grid">
-      {services.map(([title, description]) => <li key={title} className="service-item"><h3>{title}</h3><p>{description}</p></li>)}
-    </ul>
-    <a className="button primary services-cta" href="./contact.html#contact-form">Talk to us about supply <span aria-hidden="true">↗</span></a>
+    <div className="offer-list">
+      {services.map(service => (
+        <article key={service.id} className="offer-row" data-reveal>
+          <div className="offer-media"><img src={asset(service.image)} alt="" width="720" height="480" loading="lazy" /></div>
+          <div className="offer-copy">
+            <h3>{service.title}</h3>
+            <p>{service.description}</p>
+            <a className="button primary" href={`./contact.html?subject=${encodeURIComponent(service.title)}#contact-form`}>Enquire <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div className="services-cta-wrap" data-reveal>
+      <a className="button primary services-cta" href="./contact.html#contact-form">Talk to us about supply <span aria-hidden="true">↗</span></a>
+    </div>
   </section>;
 }
 
 export function CustomLabels() {
   return <section id="branding" className="shell section branding" aria-labelledby="branding-title">
-    <div className="branding-inner" data-reveal>
+    <div className="branding-inner" data-reveal style={{ backgroundImage: `linear-gradient(105deg, rgba(11,41,72,.92) 0%, rgba(13,62,94,.78) 42%, rgba(11,41,72,.35) 68%, rgba(11,41,72,.15) 100%), url(${asset('branding-bg.jpg')})` }}>
       <div><p className="eyebrow">Custom bottled water</p><h2 id="branding-title">Make it yours.</h2><p>Put your own label on bottled water for your company, wedding, conference or special event. Tell us your preferred bottle size, quantity and event date.</p><a className="button light" href="./contact.html?subject=custom#contact-form">Enquire about custom labels <span aria-hidden="true">↗</span></a></div>
       <div className="samples" aria-label="Examples of custom labels supplied by Vitalize">
         {labelSamples.map(([slug, name]) => <img key={slug} loading="lazy" src={asset(`logos/${slug}.png`)} alt={name} />)}
@@ -86,7 +102,7 @@ function FactorySlideshow() {
     <h3>Inside our Gaborone factory</h3>
     <div className="factory-slideshow" aria-live="polite">
       {factoryPhotos.map(([id, description], slide) => (
-        <img key={id} src={asset(`factory-${id}.webp`)} alt={description} width="1200" height="675" loading={slide === 0 ? 'eager' : 'lazy'} className={slide === index ? 'is-active' : undefined} />
+        <img key={id} src={asset(`factory-${id}.webp`)} alt={description} width="900" height="560" loading={slide === 0 ? 'eager' : 'lazy'} className={slide === index ? 'is-active' : undefined} />
       ))}
     </div>
   </div>;
@@ -103,7 +119,9 @@ export function About() {
 }
 
 export function Contact() {
-  const subject = new URLSearchParams(window.location.search).get('subject') === 'custom' ? 'Custom label enquiry' : 'General enquiry';
+  const params = new URLSearchParams(window.location.search);
+  const subjectParam = params.get('subject');
+  const subject = subjectParam === 'custom' ? 'Custom label enquiry' : subjectParam || 'General enquiry';
 
   function submitContact(event) {
     event.preventDefault();
@@ -127,7 +145,7 @@ export function Contact() {
       <form id="contact-form" onSubmit={submitContact} className="contact-form">
         <div className="fields"><label>First name<input name="first" autoComplete="given-name" required maxLength="80" /></label><label>Last name<input name="last" autoComplete="family-name" required maxLength="80" /></label></div>
         <label>Email<input type="email" name="email" autoComplete="email" required maxLength="150" /></label>
-        <label>Subject<select name="subject" defaultValue={subject}><option>General enquiry</option><option>Custom label enquiry</option><option>Bulk water enquiry</option><option>Equipment enquiry</option></select></label>
+        <label>Subject<select name="subject" defaultValue={subject}><option>General enquiry</option><option>Custom label enquiry</option><option>Bulk water enquiry</option><option>Corporate supply</option><option>Events</option><option>Wholesale distribution</option><option>Retail distribution</option><option>Hotel supply</option><option>Delivery</option><option>Equipment enquiry</option></select></label>
         <label>Message<textarea name="message" required rows="4" maxLength="1500" /></label>
         <button className="button primary" type="submit">Submit</button>
       </form>
@@ -136,5 +154,31 @@ export function Contact() {
 }
 
 export function Footer() {
-  return <footer><div className="footer-inner"><p>© {new Date().getFullYear()} Vitalize · Container Water Tek (Pty) Ltd</p><a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a></div></footer>;
+  const year = new Date().getFullYear();
+  return <footer className="site-footer">
+    <div className="shell footer-grid">
+      <div className="footer-brand">
+        <a href="./" aria-label="Vitalize home"><img src={asset('vitalize.png')} alt="Vitalize" width="120" height="54" loading="lazy" /></a>
+        <p>Purified still water bottled in Gaborone by Container Water Tek (Pty) Ltd.</p>
+      </div>
+      <div className="footer-col">
+        <h2>Quick links</h2>
+        <ul>{footerLinks.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+      </div>
+      <div className="footer-col">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="mailto:info@vitalize.co.bw">info@vitalize.co.bw</a></li>
+          <li><a href="tel:+2673911399">+267 391 1399</a></li>
+          <li><a href="tel:+2673187879">+267 318 7879</a></li>
+          <li><a href="tel:+26771317882">+267 71 317 882</a></li>
+          <li>Plot 68, Unit 8, Gaborone International Commerce Park</li>
+        </ul>
+      </div>
+    </div>
+    <div className="footer-bar">
+      <p>© {year} Vitalize · Container Water Tek (Pty) Ltd</p>
+      <a className="footer-credit" href="https://futurifydesigns.com" target="_blank" rel="noopener noreferrer">Built by Futurify Designs</a>
+    </div>
+  </footer>;
 }
