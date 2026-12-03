@@ -33,7 +33,10 @@ function Header({ current }) {
 
   return <header className="site-header" onKeyDown={closeMenu}>
     <div className="shell header-inner">
-      <a className="brand" href={pages.home.href} aria-label="Vitalize home"><img src={asset('vitalize.png')} alt="Vitalize" width="110" height="49" /></a>
+      <a className="brand" href={pages.home.href} aria-label="Vitalize home">
+        <img className="brand-vitalize" src={asset('vitalize.png')} alt="Vitalize" width="72" height="82" />
+        <img className="brand-splash" src={asset('splash.png')} alt="SplashH₂O" width="118" height="52" />
+      </a>
       <button type="button" className="menu-button" ref={menuButton} aria-controls="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>Menu <span aria-hidden="true">☰</span></button>
       <nav id="menu" className={menuOpen ? 'open' : undefined} aria-label="Primary navigation">
         {Object.entries(pages).map(([id, page]) => <a key={id} href={page.href} aria-current={current === id ? 'page' : undefined}>{page.label}</a>)}
@@ -165,11 +168,15 @@ function Shop({ featured = false }) {
 function Home() {
   return <>
     <ClientMarquee />
-    <section className="shell section offers-teaser" data-reveal>
-      <div>
+    <section className="shell section offers-teaser" data-reveal aria-labelledby="offers-teaser-title">
+      <div className="offers-teaser-media"><img src={asset('hero-offers.jpg')} alt="" width="720" height="480" loading="lazy" /></div>
+      <div className="offers-teaser-copy">
         <p className="eyebrow">What we offer</p>
-        <h2>Supply that fits your scale.</h2>
-        <p>Bulk water, corporate and events, wholesale and retail distribution, hotels and delivery — all from our Gaborone team.</p>
+        <h2 id="offers-teaser-title">Water supply for every kind of demand.</h2>
+        <p>Whether you need bulk pallets, office hydration, event tables or retail shelves, our Gaborone team supplies and delivers SplashH₂O at the scale you need.</p>
+        <ul className="offers-teaser-tags" aria-label="Service areas">
+          {['Bulk supply', 'Corporate', 'Events', 'Wholesale', 'Retail', 'Hotels', 'Delivery'].map(tag => <li key={tag}>{tag}</li>)}
+        </ul>
         <a className="button primary" href={pages.offers.href}>Explore what we offer <span aria-hidden="true">↗</span></a>
       </div>
     </section>
@@ -209,7 +216,9 @@ export default function App({ current }) {
             } else if (target.classList.contains('contact-inner')) {
               gsap.from(target.children, { y: 26, opacity: 0, duration: 0.65, stagger: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('home-story') || target.classList.contains('offers-teaser')) {
-              gsap.from(target.children, { y: 28, opacity: 0, duration: 0.7, stagger: 0.16, ease: 'power2.out', clearProps: 'transform,opacity' });
+              gsap.from(target.children, { y: 28, opacity: 0, duration: 0.7, stagger: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' });
+              const tags = target.querySelectorAll('.offers-teaser-tags li');
+              if (tags.length) gsap.from(tags, { y: 12, opacity: 0, duration: 0.4, stagger: 0.04, delay: 0.2, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('offer-row')) {
               gsap.from(target.children, { y: 24, opacity: 0, duration: 0.65, stagger: 0.12, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('factory')) {

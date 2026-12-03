@@ -158,7 +158,10 @@ export function Footer() {
   return <footer className="site-footer">
     <div className="shell footer-grid">
       <div className="footer-brand">
-        <a href="./" aria-label="Vitalize home"><img src={asset('vitalize.png')} alt="Vitalize" width="120" height="54" loading="lazy" /></a>
+        <a className="footer-logos" href="./" aria-label="Vitalize home">
+          <img className="footer-vitalize" src={asset('vitalize.png')} alt="Vitalize" width="78" height="90" loading="lazy" />
+          <img className="footer-splash" src={asset('splash.png')} alt="SplashH₂O" width="130" height="56" loading="lazy" />
+        </a>
         <p>Purified still water bottled in Gaborone by Container Water Tek (Pty) Ltd.</p>
       </div>
       <div className="footer-col">
