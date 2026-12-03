@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { catalog, logos } from './catalog.js';
+import { About, Contact, CustomLabels, Footer, asset } from './Content.jsx';
+import { productEnquiryUrl } from './quote.js';
+import './styles.css';
+import './pages.css';
+
+const pages = {
+  home: { label: 'Home', href: './', image: 'hero.webp' },
+  products: { label: 'Products', href: './products.html', image: 'hero-shop.webp', title: 'Find your water.', description: 'Choose bottled water or equipment, enter a quantity and email us for pricing.', links: [['#products', 'Browse products']] },
+  about: { label: 'About', href: './about.html', image: 'hero-about.webp', title: 'Bottled in Botswana.', description: 'Get to know the people, process and Gaborone facility behind Vitalize.', links: [['#our-story', 'Explore our story']] },
+  branding: { label: 'Custom labels', href: './custom-labels.html', image: 'hero-labels.webp', title: 'Your name. Our water.', description: 'Custom bottled water for companies, weddings, conferences and special events.', links: [['./contact.html?subject=custom#contact-form', 'Enquire about custom labels']] },
+  contact: { label: 'Contact', href: './contact.html', image: 'hero-contact.webp', title: 'Let’s talk water.', description: 'Get in touch with our Gaborone team for pricing, availability and custom orders.', links: [['#contact-form', 'Write to us']] },
+};
+
+const filters = [
+  ['all', 'All products'], ['water', 'Bottled water'],
+  ['dispensers', 'Dispensers & fountains'], ['purifiers', 'Purification'],
+];
+
+function Header({ current }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+
+  function closeMenu(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      setMenuOpen(false);
+      menuButton.current.focus();
+    }
+  }
+
+  return <header className="site-header" onKeyDown={closeMenu}>
+    <div className="shell header-inner">
+      <a className="brand" href={pages.home.href} aria-label="Vitalize home"><img src={asset('vitalize.png')} alt="Vitalize" width="110" height="49" /></a>
+      <button type="button" className="menu-button" ref={menuButton} aria-controls="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>Menu <span aria-hidden="true">☰</span></button>
+      <nav id="menu" className={menuOpen ? 'open' : undefined} aria-label="Primary navigation">
+        {Object.entries(pages).map(([id, page]) => <a key={id} href={page.href} aria-current={current === id ? 'page' : undefined}>{page.label}</a>)}
+      </nav>
+      <a className="button primary header-enquiry" href={pages.contact.href + '#contact-form'}>Enquire <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>;
+}
+
+function PageHero({ page, home }) {
+  const links = home ? [['./products.html', 'Browse products'], ['./custom-labels.html', 'Custom labels']] : page.links;
+  return <section className={`hero ${home ? 'hero-home' : 'hero-subpage'}`} aria-labelledby="hero-title">
+    <div className="hero-image"><img src={asset(page.image)} alt="" width="1536" height="1024" fetchPriority="high" /></div>
+    <div className="shell hero-inner">
+      {home && <img className="splash-mark hero-step" src={asset('splash.png')} alt="SplashH₂O Still Water" width="165" height="72" />}
+      <h1 id="hero-title" className="hero-step">{home ? <>Taste rain<br />in a <em>bottle.</em></> : page.title}</h1>
+      <p className="hero-step">{home ? 'Purified still water bottled in Gaborone, in sizes for your day, your home or your whole team.' : page.description}</p>
+      <div className="actions hero-step">
+        {links.map(([href, label], index) => <a key={href} className={`button ${index === 0 ? 'primary' : 'secondary'}`} href={href}>{label}{index === 0 && <span aria-hidden="true">↗</span>}</a>)}
+      </div>
+    </div>
+  </section>;
+}
+
+function ClientMarquee() {
+  const [paused, setPaused] = useState(false);
+  return <section className="supplied" aria-labelledby="supplied-title">
+    <div className="shell supplied-head"><h2 id="supplied-title">Brands, organisations and events we’ve supplied</h2><button type="button" id="marquee-toggle" className="motion-button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Play logos' : 'Pause logos'}</button></div>
+    <div className="marquee" data-paused={paused ? '' : undefined}><div className="marquee-track">
+      {[false, true].map(duplicate => <ul className="logo-set" key={String(duplicate)} aria-hidden={duplicate ? true : undefined}>
+        {logos.map(([slug, name]) => <li key={slug}><img src={asset(`logos/${slug}.png`)} alt={duplicate ? '' : name} width="126" height="46" decoding="async" title={duplicate ? undefined : name} /></li>)}
+      </ul>)}
+    </div></div>
+  </section>;
+}
+
+function ProductCard({ product }) {
+  function enquire(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const quantity = form.elements.quantity.valueAsNumber;
+    const draft = productEnquiryUrl(product.name, quantity);
+    if (draft) window.location.href = draft;
+    else form.reportValidity();
+  }
+
+  return <article className="product">
+    <div className="product-media"><img src={asset(product.image)} alt={product.name} width="300" height="360" loading="lazy" /></div>
+    <div className="product-body">
+      <p className="product-type">{product.type}</p><h3>{product.name}</h3>
+      <p className="product-description">{product.description}</p>
+      <form className="product-enquiry" onSubmit={enquire}>
+        <label htmlFor={`quantity-${product.id}`}>Quantity</label>
+        <input id={`quantity-${product.id}`} name="quantity" type="number" inputMode="numeric" min="1" max={Number.MAX_SAFE_INTEGER} step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
+        <button className="button primary" type="submit" aria-label={`Enquire by email about ${product.name}`}>Enquire by email <span aria-hidden="true">↗</span></button>
+      </form>
+    </div>
+  </article>;
+}
+
+function Shop({ featured = false }) {
+  const [filter, setFilter] = useState('all');
+  const grid = useRef(null);
+  const products = featured ? catalog.filter(product => product.category === 'water') : catalog.filter(product => filter === 'all' || product.category === filter);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = gsap.fromTo(grid.current.querySelectorAll('.product-body'), { opacity: 0.6, y: 10 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.055, clearProps: 'transform,opacity' });
+    return () => animation.revert();
+  }, [filter]);
+
+  return <section id="products" className="shell section shop" aria-labelledby="shop-title">
+    <div className="shop-heading" data-reveal><div><p className="eyebrow">{featured ? 'SplashH₂O Still Water' : 'Vitalize catalogue'}</p><h2 id="shop-title">{featured ? 'A size for every day.' : 'Products and equipment'}</h2></div><p>Tell us how many you need. The button opens a prefilled email for you to review and send.</p></div>
+    {!featured && <div className="filters" role="group" aria-label="Filter products">{filters.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}</div>}
+    <div className="products" ref={grid}>{products.map(product => <ProductCard key={product.id} product={product} />)}</div>
+    {featured && <a className="button secondary catalogue-link" href={pages.products.href}>View all products <span aria-hidden="true">↗</span></a>}
+  </section>;
+}
+
+function Home() {
+  return <><ClientMarquee /><Shop featured /><CustomLabels /><section className="shell section home-story" data-reveal><div><p className="eyebrow">Made in Gaborone</p><h2>Bottled in Botswana.</h2><p>See where SplashH₂O comes from and how we purify and bottle our water on site.</p><a className="button primary" href={pages.about.href}>Explore our story <span aria-hidden="true">↗</span></a></div><img src={asset('factory-3.webp')} alt="Bottles moving through Vitalize’s Gaborone production line" width="600" height="400" loading="lazy" /></section></>;
+}
+
+export default function App({ current }) {
+  const container = useRef(null);
+
+  useEffect(() => {
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', context => {
+      gsap.from('.hero-step', { autoAlpha: 0, y: 24, duration: 0.78, stagger: 0.09, ease: 'power2.out', clearProps: 'all' });
+      gsap.from('.hero-image img', { scale: 1.065, duration: 1.6, ease: 'power2.out', clearProps: 'transform' });
+      if (!('IntersectionObserver' in window)) return;
+
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          context.add(() => gsap.from(entry.target, { y: 18, opacity: 0.6, duration: 0.6, ease: 'power2.out', clearProps: 'transform,opacity' }));
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: 0.12 });
+      container.current.querySelectorAll('[data-reveal]').forEach(element => observer.observe(element));
+      return () => observer.disconnect();
+    }, container);
+    return () => motion.revert();
+  }, []);
+
+  const body = { home: <Home />, products: <Shop />, about: <About />, branding: <CustomLabels />, contact: <Contact /> };
+  return <div ref={container}>
+    <a className="skip" href="#main">Skip to content</a><Header current={current} />
+    <main id="main"><PageHero page={pages[current]} home={current === 'home'} />{body[current]}</main>
+    <Footer />
+  </div>;
+}
