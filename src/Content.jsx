@@ -69,7 +69,7 @@ export function Contact() {
   }
 
   return <section id="contact" className="contact" aria-labelledby="contact-title">
-    <div className="shell section contact-inner" data-reveal>
+    <div className="shell section contact-inner" data-reveal data-fade="split">
       <div>
         <p className="eyebrow">Contact Vitalize</p>
         <h2 id="contact-title">Find us in Gaborone.</h2>

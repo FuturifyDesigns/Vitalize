@@ -59,7 +59,7 @@ function PageHero({ page, home }) {
 
 function ClientMarquee() {
   const [paused, setPaused] = useState(false);
-  return <section className="supplied" aria-labelledby="supplied-title">
+  return <section className="supplied" data-reveal aria-labelledby="supplied-title">
     <div className="shell supplied-head"><h2 id="supplied-title">Brands, organisations and events we’ve supplied</h2><button type="button" id="marquee-toggle" className="motion-button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Play logos' : 'Pause logos'}</button></div>
     <div className="marquee" data-paused={paused ? '' : undefined}><div className="marquee-track">
       {[false, true].map(duplicate => <ul className="logo-set" key={String(duplicate)} aria-hidden={duplicate ? true : undefined}>
@@ -70,6 +70,9 @@ function ClientMarquee() {
 }
 
 function ProductCard({ product }) {
+  const [open, setOpen] = useState(false);
+  const detailsId = `details-${product.id}`;
+
   function enquire(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -79,11 +82,13 @@ function ProductCard({ product }) {
     else form.reportValidity();
   }
 
-  return <article className="product">
+  return <article className={`product${open ? ' product-open' : ''}`}>
     <div className="product-media"><img src={asset(product.image)} alt={product.name} width="300" height="360" loading="lazy" /></div>
     <div className="product-body">
       <p className="product-type">{product.type}</p><h3>{product.name}</h3>
       <p className="product-description">{product.description}</p>
+      <div id={detailsId} className="product-details" hidden={!open}><p>{product.details}</p></div>
+      <button type="button" className="details-toggle" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(value => !value)}>{open ? 'Hide details' : 'View full details'}</button>
       <form className="product-enquiry" onSubmit={enquire}>
         <label htmlFor={`quantity-${product.id}`}>Quantity</label>
         <input id={`quantity-${product.id}`} name="quantity" type="number" inputMode="numeric" min="1" max={Number.MAX_SAFE_INTEGER} step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
@@ -100,15 +105,16 @@ function Shop({ featured = false }) {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const animation = gsap.fromTo(grid.current.querySelectorAll('.product-body'), { opacity: 0.6, y: 10 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.055, clearProps: 'transform,opacity' });
+    const cards = grid.current.querySelectorAll('.product');
+    const animation = gsap.fromTo(cards, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' });
     return () => animation.revert();
   }, [filter]);
 
   return <section id="products" className="shell section shop" aria-labelledby="shop-title">
     <div className="shop-heading" data-reveal><div><p className="eyebrow">{featured ? 'SplashH₂O Still Water' : 'Vitalize catalogue'}</p><h2 id="shop-title">{featured ? 'A size for every day.' : 'Products and equipment'}</h2></div><p>Tell us how many you need. The button opens a prefilled email for you to review and send.</p></div>
-    {!featured && <div className="filters" role="group" aria-label="Filter products">{filters.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}</div>}
+    {!featured && <div className="filters" data-reveal role="group" aria-label="Filter products">{filters.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}</div>}
     <div className="products" ref={grid}>{products.map(product => <ProductCard key={product.id} product={product} />)}</div>
-    {featured && <a className="button secondary catalogue-link" href={pages.products.href}>View all products <span aria-hidden="true">↗</span></a>}
+    {featured && <a className="button secondary catalogue-link" data-reveal href={pages.products.href}>View all products <span aria-hidden="true">↗</span></a>}
   </section>;
 }
 
@@ -122,18 +128,33 @@ export default function App({ current }) {
   useEffect(() => {
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', context => {
-      gsap.from('.hero-step', { autoAlpha: 0, y: 24, duration: 0.78, stagger: 0.09, ease: 'power2.out', clearProps: 'all' });
-      gsap.from('.hero-image img', { scale: 1.065, duration: 1.6, ease: 'power2.out', clearProps: 'transform' });
+      const root = container.current;
+      gsap.from('.site-header', { autoAlpha: 0, y: -16, duration: 0.55, ease: 'power2.out', clearProps: 'all' });
+      gsap.from('.hero-step', { autoAlpha: 0, y: 22, duration: 0.72, stagger: 0.1, ease: 'power2.out', delay: 0.08, clearProps: 'all' });
+      gsap.fromTo('.hero-image img', { scale: 1.08, autoAlpha: 0.75 }, { scale: 0.92, autoAlpha: 1, duration: 1.35, ease: 'power2.out' });
       if (!('IntersectionObserver' in window)) return;
 
       const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          context.add(() => gsap.from(entry.target, { y: 18, opacity: 0.6, duration: 0.6, ease: 'power2.out', clearProps: 'transform,opacity' }));
-          observer.unobserve(entry.target);
+          const target = entry.target;
+          context.add(() => {
+            if (target.classList.contains('branding-inner')) {
+              gsap.from(target.querySelectorAll(':scope > *'), { y: 24, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power2.out', clearProps: 'transform,opacity' });
+            } else if (target.classList.contains('contact-inner')) {
+              gsap.from(target.children, { y: 26, opacity: 0, duration: 0.65, stagger: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' });
+            } else if (target.classList.contains('home-story')) {
+              gsap.from(target.children, { y: 28, opacity: 0, duration: 0.7, stagger: 0.16, ease: 'power2.out', clearProps: 'transform,opacity' });
+            } else if (target.classList.contains('factory')) {
+              gsap.from(target.querySelectorAll('img'), { y: 18, opacity: 0, scale: 0.97, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
+            } else {
+              gsap.from(target, { y: 22, opacity: 0, duration: 0.65, ease: 'power2.out', clearProps: 'transform,opacity' });
+            }
+          });
+          observer.unobserve(target);
         }
-      }, { threshold: 0.12 });
-      container.current.querySelectorAll('[data-reveal]').forEach(element => observer.observe(element));
+      }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+      root.querySelectorAll('[data-reveal]').forEach(element => observer.observe(element));
       return () => observer.disconnect();
     }, container);
     return () => motion.revert();
