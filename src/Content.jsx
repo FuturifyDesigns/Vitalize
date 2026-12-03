@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
-import { emailDraft } from './quote.js';
+import { SUBJECT_OPTIONS, contactEnquiryHref, openContactEmail, readEnquiryParams, validateContactForm } from './quote.js';
 
 export const asset = filename => `${import.meta.env.BASE_URL}assets/${filename}`;
 
@@ -50,7 +50,7 @@ export function Services() {
           <div className="offer-copy">
             <h3>{service.title}</h3>
             <p>{service.description}</p>
-            <a className="button primary" href={`./contact.html?subject=${encodeURIComponent(service.title)}#contact-form`}>Enquire <span aria-hidden="true">↗</span></a>
+            <a className="button primary" href={contactEnquiryHref({ subject: service.title })}>Enquire <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       ))}
@@ -64,7 +64,7 @@ export function Services() {
 export function CustomLabels() {
   return <section id="branding" className="shell section branding" aria-labelledby="branding-title">
     <div className="branding-inner" data-reveal style={{ backgroundImage: `linear-gradient(105deg, rgba(11,41,72,.92) 0%, rgba(13,62,94,.78) 42%, rgba(11,41,72,.35) 68%, rgba(11,41,72,.15) 100%), url(${asset('branding-bg.jpg')})` }}>
-      <div><p className="eyebrow">Custom bottled water</p><h2 id="branding-title">Make it yours.</h2><p>Put your own label on bottled water for your company, wedding, conference or special event. Tell us your preferred bottle size, quantity and event date.</p><a className="button light" href="./contact.html?subject=custom#contact-form">Enquire about custom labels <span aria-hidden="true">↗</span></a></div>
+      <div><p className="eyebrow">Custom bottled water</p><h2 id="branding-title">Make it yours.</h2><p>Put your own label on bottled water for your company, wedding, conference or special event. Tell us your preferred bottle size, quantity and event date.</p><a className="button light" href={contactEnquiryHref({ subject: 'Custom label enquiry' })}>Enquire about custom labels <span aria-hidden="true">↗</span></a></div>
       <div className="samples" aria-label="Examples of custom labels supplied by Vitalize">
         {labelSamples.map(([slug, name]) => <img key={slug} loading="lazy" src={asset(`logos/${slug}.png`)} alt={name} />)}
       </div>
@@ -119,14 +119,26 @@ export function About() {
 }
 
 export function Contact() {
-  const params = new URLSearchParams(window.location.search);
-  const subjectParam = params.get('subject');
-  const subject = subjectParam === 'custom' ? 'Custom label enquiry' : subjectParam || 'General enquiry';
+  const preset = readEnquiryParams();
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('');
 
   function submitContact(event) {
     event.preventDefault();
-    const { first, last, email, subject: topic, message } = Object.fromEntries(new FormData(event.currentTarget));
-    emailDraft(topic, `Hello Vitalize,\n\n${message.trim()}\n\n${first.trim()} ${last.trim()}\n${email.trim()}`);
+    setStatus('');
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const result = validateContactForm(data);
+    setErrors(result.errors);
+    if (!result.ok) {
+      if (result.errors.bot) {
+        setStatus('Unable to send right now. Please email info@vitalize.co.bw directly.');
+        return;
+      }
+      setStatus('Please fix the highlighted fields and try again.');
+      return;
+    }
+    openContactEmail(result.values);
+    setStatus('Opening your email app with a prefilled message…');
   }
 
   return <section id="contact" className="contact" aria-labelledby="contact-title">
@@ -142,11 +154,22 @@ export function Contact() {
         </div>
         <a href="https://www.google.com/maps/search/?api=1&amp;query=Gaborone+International+Commerce+Park+Plot+68+Unit+8" target="_blank" rel="noopener noreferrer">Get directions ↗</a>
       </div>
-      <form id="contact-form" onSubmit={submitContact} className="contact-form">
-        <div className="fields"><label>First name<input name="first" autoComplete="given-name" required maxLength="80" /></label><label>Last name<input name="last" autoComplete="family-name" required maxLength="80" /></label></div>
-        <label>Email<input type="email" name="email" autoComplete="email" required maxLength="150" /></label>
-        <label>Subject<select name="subject" defaultValue={subject}><option>General enquiry</option><option>Custom label enquiry</option><option>Bulk water enquiry</option><option>Corporate supply</option><option>Events</option><option>Wholesale distribution</option><option>Retail distribution</option><option>Hotel supply</option><option>Delivery</option><option>Equipment enquiry</option></select></label>
-        <label>Message<textarea name="message" required rows="4" maxLength="1500" /></label>
+      <form id="contact-form" onSubmit={submitContact} className="contact-form" noValidate>
+        {preset.product && <p className="form-note">Prefilling your enquiry for <strong>{preset.product}</strong>{preset.quantity ? ` × ${preset.quantity}` : ''}.</p>}
+        <div className="fields">
+          <label className={errors.first ? 'has-error' : undefined}>First name<input name="first" autoComplete="given-name" required minLength="2" maxLength="80" aria-invalid={Boolean(errors.first)} aria-describedby={errors.first ? 'error-first' : undefined} /><span id="error-first" className="field-error">{errors.first}</span></label>
+          <label className={errors.last ? 'has-error' : undefined}>Last name<input name="last" autoComplete="family-name" required minLength="2" maxLength="80" aria-invalid={Boolean(errors.last)} aria-describedby={errors.last ? 'error-last' : undefined} /><span id="error-last" className="field-error">{errors.last}</span></label>
+        </div>
+        <label className={errors.email ? 'has-error' : undefined}>Email<input type="email" name="email" autoComplete="email" required maxLength="150" inputMode="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'error-email' : undefined} /><span id="error-email" className="field-error">{errors.email}</span></label>
+        <label className={errors.subject ? 'has-error' : undefined}>Subject
+          <select name="subject" defaultValue={preset.subject} aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? 'error-subject' : undefined}>
+            {SUBJECT_OPTIONS.map(option => <option key={option} value={option}>{option}</option>)}
+          </select>
+          <span id="error-subject" className="field-error">{errors.subject}</span>
+        </label>
+        <label className={errors.message ? 'has-error' : undefined}>Message<textarea name="message" required rows="5" minLength="12" maxLength="1500" defaultValue={preset.message} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'error-message' : undefined} /><span id="error-message" className="field-error">{errors.message}</span></label>
+        <label className="hp-field" aria-hidden="true">Company<input name="company" tabIndex="-1" autoComplete="off" /></label>
+        {status && <p className={`form-status${errors.bot || Object.keys(errors).length ? ' is-error' : ''}`} role="status">{status}</p>}
         <button className="button primary" type="submit">Submit</button>
       </form>
     </div>

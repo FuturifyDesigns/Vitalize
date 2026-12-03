@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { catalog, logos } from './catalog.js';
 import { About, Contact, CustomLabels, Footer, Services, asset } from './Content.jsx';
-import { productEnquiryUrl } from './quote.js';
+import { contactEnquiryHref, productEnquiryHref } from './quote.js';
 import './styles.css';
 import './pages.css';
 
@@ -11,7 +11,7 @@ const pages = {
   offers: { label: 'What we offer', href: './offers.html', image: 'hero-offers.jpg', title: 'What we offer.', description: 'Bulk supply, corporate and events, wholesale and retail distribution, hotels and delivery — built around how you need water.', links: [['#services', 'Explore services']] },
   products: { label: 'Products', href: './products.html', image: 'hero-shop.webp', title: 'Find your water.', description: 'Choose bottled water or equipment, enter a quantity and email us for pricing.', links: [['#products', 'Browse products']] },
   about: { label: 'About', href: './about.html', image: 'hero-about.webp', title: 'Bottled in Botswana.', description: 'Get to know the people, process and Gaborone facility behind Vitalize.', links: [['#our-story', 'Explore our story']] },
-  branding: { label: 'Custom labels', href: './custom-labels.html', image: 'hero-labels.webp', title: 'Your name. Our water.', description: 'Custom bottled water for companies, weddings, conferences and special events.', links: [['./contact.html?subject=custom#contact-form', 'Enquire about custom labels']] },
+  branding: { label: 'Custom labels', href: './custom-labels.html', image: 'hero-labels.webp', title: 'Your name. Our water.', description: 'Custom bottled water for companies, weddings, conferences and special events.', links: [[contactEnquiryHref({ subject: 'Custom label enquiry' }), 'Enquire about custom labels']] },
   contact: { label: 'Contact', href: './contact.html', image: 'hero-contact.webp', title: 'Let’s talk water.', description: 'Get in touch with our Gaborone team for pricing, availability and custom orders.', links: [['#contact-form', 'Write to us']] },
 };
 
@@ -94,8 +94,8 @@ function ProductDetail({ product, onClose }) {
     event.preventDefault();
     const form = event.currentTarget;
     const quantity = form.elements.quantity.valueAsNumber;
-    const draft = productEnquiryUrl(product.name, quantity);
-    if (draft) window.location.href = draft;
+    const href = productEnquiryHref(product.name, quantity);
+    if (href) window.location.href = href;
     else form.reportValidity();
   }
 
@@ -108,10 +108,10 @@ function ProductDetail({ product, onClose }) {
         <h2 id={`detail-title-${product.id}`}>{product.name}</h2>
         <p className="product-detail-lead">{product.description}</p>
         <p className="product-detail-body">{product.details}</p>
-        <form className="product-enquiry product-detail-enquiry" onSubmit={enquire}>
+        <form className="product-enquiry product-detail-enquiry" onSubmit={enquire} noValidate>
           <label htmlFor={quantityId}>Quantity</label>
-          <input id={quantityId} name="quantity" type="number" inputMode="numeric" min="1" max={Number.MAX_SAFE_INTEGER} step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
-          <button className="button primary" type="submit">Enquire by email <span aria-hidden="true">↗</span></button>
+          <input id={quantityId} name="quantity" type="number" inputMode="numeric" min="1" max="1000000" step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
+          <button className="button primary" type="submit">Enquire <span aria-hidden="true">↗</span></button>
         </form>
       </div>
     </div>
@@ -123,9 +123,13 @@ function ProductCard({ product, onOpen }) {
     event.preventDefault();
     const form = event.currentTarget;
     const quantity = form.elements.quantity.valueAsNumber;
-    const draft = productEnquiryUrl(product.name, quantity);
-    if (draft) window.location.href = draft;
-    else form.reportValidity();
+    const href = productEnquiryHref(product.name, quantity);
+    if (href) window.location.href = href;
+    else {
+      form.elements.quantity.setCustomValidity('Enter a whole number between 1 and 1,000,000.');
+      form.reportValidity();
+      form.elements.quantity.setCustomValidity('');
+    }
   }
 
   return <article className="product">
@@ -134,10 +138,10 @@ function ProductCard({ product, onOpen }) {
       <p className="product-type">{product.type}</p><h3>{product.name}</h3>
       <p className="product-description">{product.description}</p>
       <button type="button" className="details-toggle" onClick={() => onOpen(product)}>View full details</button>
-      <form className="product-enquiry" onSubmit={enquire}>
+      <form className="product-enquiry" onSubmit={enquire} noValidate>
         <label htmlFor={`quantity-${product.id}`}>Quantity</label>
-        <input id={`quantity-${product.id}`} name="quantity" type="number" inputMode="numeric" min="1" max={Number.MAX_SAFE_INTEGER} step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
-        <button className="button primary" type="submit" aria-label={`Enquire by email about ${product.name}`}>Enquire by email <span aria-hidden="true">↗</span></button>
+        <input id={`quantity-${product.id}`} name="quantity" type="number" inputMode="numeric" min="1" max="1000000" step="1" defaultValue="1" required aria-label={`Quantity for ${product.name}`} />
+        <button className="button primary" type="submit" aria-label={`Enquire about ${product.name}`}>Enquire <span aria-hidden="true">↗</span></button>
       </form>
     </div>
   </article>;
@@ -157,7 +161,7 @@ function Shop({ featured = false }) {
   }, [filter]);
 
   return <section id="products" className="shell section shop" aria-labelledby="shop-title">
-    <div className="shop-heading" data-reveal><div><p className="eyebrow">{featured ? 'SplashH₂O Still Water' : 'Vitalize catalogue'}</p><h2 id="shop-title">{featured ? 'A size for every day.' : 'Products and equipment'}</h2></div><p>Tell us how many you need. The button opens a prefilled email for you to review and send.</p></div>
+    <div className="shop-heading" data-reveal><div><p className="eyebrow">{featured ? 'SplashH₂O Still Water' : 'Vitalize catalogue'}</p><h2 id="shop-title">{featured ? 'A size for every day.' : 'Products and equipment'}</h2></div><p>Enter a quantity and enquire — we’ll open a prefilled contact form, then a ready-to-send email.</p></div>
     {!featured && <div className="filters" data-reveal role="group" aria-label="Filter products">{filters.map(([key, name]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{name}</button>)}</div>}
     <div className="products" ref={grid}>{products.map(product => <ProductCard key={product.id} product={product} onOpen={setSelected} />)}</div>
     {featured && <a className="button secondary catalogue-link" data-reveal href={pages.products.href}>View all products <span aria-hidden="true">↗</span></a>}
