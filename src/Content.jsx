@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { SUBJECT_OPTIONS, contactEnquiryHref, openContactEmail, readEnquiryParams, validateContactForm } from './quote.js';
 
@@ -23,14 +23,19 @@ const labelSamples = [
 ];
 
 export const services = [
-  { id: 'bulk', title: 'Bulk water supply', image: 'service-bulk.jpg', description: 'Large-volume SplashH₂O for organisations that need a steady, reliable supply — from pallet loads to ongoing replenishment.' },
-  { id: 'corporate', title: 'Corporate supply', image: 'service-corporate.jpg', description: 'Bottled water for offices, staff kitchens, boardrooms and client meetings, kept ready where your team works.' },
-  { id: 'events', title: 'Events', image: 'service-events.jpg', description: 'Hydration for conferences, weddings, launches and gatherings of every size, including custom-labelled options.' },
-  { id: 'wholesale', title: 'Wholesale distribution', image: 'service-wholesale.jpg', description: 'Partner with us to stock SplashH₂O across your wholesale network with consistent quality and supply.' },
-  { id: 'retail', title: 'Retail distribution', image: 'service-retail.jpg', description: 'Shelf-ready bottled water for shops, convenience stores and local outlets across Gaborone and beyond.' },
-  { id: 'hotel', title: 'Hotel supply', image: 'service-hotel.jpg', description: 'Consistent water for guest rooms, conference centres and hotel food & beverage programmes.' },
-  { id: 'delivery', title: 'Delivery', image: 'service-delivery.jpg', description: 'Scheduled delivery to your door, site or venue in and around Gaborone — ask us about routes and timing.' },
+  { id: 'bulk', title: 'Bulk water supply', image: 'service-bulk.webp', description: 'Large-volume SplashH₂O for organisations that need a steady, reliable supply — from pallet loads to ongoing replenishment.' },
+  { id: 'corporate', title: 'Corporate supply', image: 'service-corporate.webp', description: 'Bottled water for offices, staff kitchens, boardrooms and client meetings, kept ready where your team works.' },
+  { id: 'events', title: 'Events', image: 'service-events.webp', description: 'Hydration for conferences, weddings, launches and gatherings of every size, including custom-labelled options.' },
+  { id: 'wholesale', title: 'Wholesale distribution', image: 'service-wholesale.webp', description: 'Partner with us to stock SplashH₂O across your wholesale network with consistent quality and supply.' },
+  { id: 'retail', title: 'Retail distribution', image: 'service-retail.webp', description: 'Shelf-ready bottled water for shops, convenience stores and local outlets across Gaborone and beyond.' },
+  { id: 'hotel', title: 'Hotel supply', image: 'service-hotel.webp', description: 'Consistent water for guest rooms, conference centres and hotel food & beverage programmes.' },
+  { id: 'delivery', title: 'Delivery', image: 'service-delivery.webp', description: 'Scheduled delivery to your door, site or venue in and around Gaborone — ask us about routes and timing.' },
 ];
+
+const MAP_LAT = -24.6576;
+const MAP_LNG = 25.9094;
+const MAP_EMBED = `https://www.openstreetmap.org/export/embed.html?bbox=${MAP_LNG - 0.012}%2C${MAP_LAT - 0.008}%2C${MAP_LNG + 0.012}%2C${MAP_LAT + 0.008}&layer=mapnik&marker=${MAP_LAT}%2C${MAP_LNG}`;
+const MAP_DIRECTIONS = `https://www.google.com/maps/search/?api=1&query=${MAP_LAT},${MAP_LNG}`;
 
 const footerLinks = [
   ['Home', './'], ['What we offer', './offers.html'], ['Products', './products.html'],
@@ -46,7 +51,7 @@ export function Services() {
     <div className="offer-list">
       {services.map(service => (
         <article key={service.id} className="offer-row" data-reveal>
-          <div className="offer-media"><img src={asset(service.image)} alt="" width="720" height="480" loading="lazy" /></div>
+          <div className="offer-media"><img src={asset(service.image)} alt="" width="720" height="480" loading="lazy" decoding="async" /></div>
           <div className="offer-copy">
             <h3>{service.title}</h3>
             <p>{service.description}</p>
@@ -63,10 +68,10 @@ export function Services() {
 
 export function CustomLabels() {
   return <section id="branding" className="shell section branding" aria-labelledby="branding-title">
-    <div className="branding-inner" data-reveal style={{ backgroundImage: `linear-gradient(105deg, rgba(11,41,72,.92) 0%, rgba(13,62,94,.78) 42%, rgba(11,41,72,.35) 68%, rgba(11,41,72,.15) 100%), url(${asset('branding-bg.jpg')})` }}>
+    <div className="branding-inner" data-reveal style={{ backgroundImage: `linear-gradient(105deg, rgba(11,41,72,.92) 0%, rgba(13,62,94,.78) 42%, rgba(11,41,72,.35) 68%, rgba(11,41,72,.15) 100%), url(${asset('branding-bg.webp')})` }}>
       <div><p className="eyebrow">Custom bottled water</p><h2 id="branding-title">Make it yours.</h2><p>Put your own label on bottled water for your company, wedding, conference or special event. Tell us your preferred bottle size, quantity and event date.</p><a className="button light" href={contactEnquiryHref({ subject: 'Custom label enquiry' })}>Enquire about custom labels <span aria-hidden="true">↗</span></a></div>
       <div className="samples" aria-label="Examples of custom labels supplied by Vitalize">
-        {labelSamples.map(([slug, name]) => <img key={slug} loading="lazy" src={asset(`logos/${slug}.png`)} alt={name} />)}
+        {labelSamples.map(([slug, name]) => <img key={slug} loading="lazy" decoding="async" src={asset(`logos/${slug}.png`)} alt={name} />)}
       </div>
     </div>
   </section>;
@@ -118,6 +123,35 @@ export function About() {
   </section>;
 }
 
+function ContactMap() {
+  const host = useRef(null);
+  const [showMap, setShowMap] = useState(false);
+
+  useEffect(() => {
+    const node = host.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      setShowMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setShowMap(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '200px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div className="contact-map" ref={host}>
+    {showMap ? (
+      <iframe title="Map pin for Vitalize at Gaborone International Commerce Park" src={MAP_EMBED} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+    ) : (
+      <div className="contact-map-placeholder" aria-hidden="true">Loading map…</div>
+    )}
+  </div>;
+}
+
 export function Contact() {
   const preset = readEnquiryParams();
   const [errors, setErrors] = useState({});
@@ -149,10 +183,8 @@ export function Contact() {
         <address><strong>Container Water Tek (Pty) Ltd</strong><br />Plot 68, Unit 8, Gaborone International Commerce Park<br />P.O. Box 550493, Mogoditshane, Botswana</address>
         <a href="mailto:info@vitalize.co.bw">info@vitalize.co.bw</a>
         <div className="phones"><a href="tel:+2673911399">+267 391 1399</a><a href="tel:+2673187879">+267 318 7879</a><a href="tel:+26771317882">+267 71 317 882</a><a href="tel:+26772113614">+267 72 113 614</a></div>
-        <div className="contact-map">
-          <iframe title="Map pin for Vitalize at Gaborone International Commerce Park" src="https://maps.google.com/maps?q=Gaborone+International+Commerce+Park+Plot+68+Unit+8&z=15&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-        </div>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=Gaborone+International+Commerce+Park+Plot+68+Unit+8" target="_blank" rel="noopener noreferrer">Get directions ↗</a>
+        <ContactMap />
+        <a href={MAP_DIRECTIONS} target="_blank" rel="noopener noreferrer">Get directions ↗</a>
       </div>
       <form id="contact-form" onSubmit={submitContact} className="contact-form" noValidate>
         {preset.product && <p className="form-note">Prefilling your enquiry for <strong>{preset.product}</strong>{preset.quantity ? ` × ${preset.quantity}` : ''}.</p>}

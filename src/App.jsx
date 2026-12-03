@@ -7,12 +7,12 @@ import './styles.css';
 import './pages.css';
 
 const pages = {
-  home: { label: 'Home', href: './', image: 'hero.webp' },
-  offers: { label: 'What we offer', href: './offers.html', image: 'hero-offers.jpg', title: 'What we offer.', description: 'Bulk supply, corporate and events, wholesale and retail distribution, hotels and delivery — built around how you need water.', links: [['#services', 'Explore services']] },
-  products: { label: 'Products', href: './products.html', image: 'hero-shop.webp', title: 'Find your water.', description: 'Choose bottled water or equipment, enter a quantity and email us for pricing.', links: [['#products', 'Browse products']] },
-  about: { label: 'About', href: './about.html', image: 'hero-about.webp', title: 'Bottled in Botswana.', description: 'Get to know the people, process and Gaborone facility behind Vitalize.', links: [['#our-story', 'Explore our story']] },
-  branding: { label: 'Custom labels', href: './custom-labels.html', image: 'hero-labels.webp', title: 'Your name. Our water.', description: 'Custom bottled water for companies, weddings, conferences and special events.', links: [[contactEnquiryHref({ subject: 'Custom label enquiry' }), 'Enquire about custom labels']] },
-  contact: { label: 'Contact', href: './contact.html', image: 'hero-contact.webp', title: 'Let’s talk water.', description: 'Get in touch with our Gaborone team for pricing, availability and custom orders.', links: [['#contact-form', 'Write to us']] },
+  home: { label: 'Home', href: './', image: 'hero-fast.webp' },
+  offers: { label: 'What we offer', href: './offers.html', image: 'hero-offers.webp', title: 'What we offer.', description: 'Bulk supply, corporate and events, wholesale and retail distribution, hotels and delivery — built around how you need water.', links: [['#services', 'Explore services']] },
+  products: { label: 'Products', href: './products.html', image: 'hero-shop-fast.webp', title: 'Find your water.', description: 'Choose bottled water or equipment, enter a quantity and email us for pricing.', links: [['#products', 'Browse products']] },
+  about: { label: 'About', href: './about.html', image: 'hero-about-fast.webp', title: 'Bottled in Botswana.', description: 'Get to know the people, process and Gaborone facility behind Vitalize.', links: [['#our-story', 'Explore our story']] },
+  branding: { label: 'Custom labels', href: './custom-labels.html', image: 'hero-labels-fast.webp', title: 'Your name. Our water.', description: 'Custom bottled water for companies, weddings, conferences and special events.', links: [[contactEnquiryHref({ subject: 'Custom label enquiry' }), 'Enquire about custom labels']] },
+  contact: { label: 'Contact', href: './contact.html', image: 'hero-contact-fast.webp', title: 'Let’s talk water.', description: 'Get in touch with our Gaborone team for pricing, availability and custom orders.', links: [['#contact-form', 'Write to us']] },
 };
 
 const filters = [
@@ -49,9 +49,9 @@ function Header({ current }) {
 function PageHero({ page, home }) {
   const links = home ? [['./products.html', 'Browse products'], ['./offers.html', 'What we offer']] : page.links;
   return <section className={`hero ${home ? 'hero-home' : 'hero-subpage'}`} aria-labelledby="hero-title">
-    <div className="hero-image"><img src={asset(page.image)} alt="" width="1536" height="1024" fetchPriority="high" /></div>
+    <div className="hero-image"><img src={asset(page.image)} alt="" width="1400" height="900" fetchPriority="high" decoding="async" /></div>
     <div className="shell hero-inner">
-      {home && <img className="splash-mark hero-step" src={asset('splash.png')} alt="SplashH₂O Still Water" width="165" height="72" />}
+      {home && <img className="splash-mark hero-step" src={asset('splash.png')} alt="SplashH₂O Still Water" width="165" height="72" decoding="async" />}
       <h1 id="hero-title" className="hero-step">{home ? <>Taste rain<br />in a <em>bottle.</em></> : page.title}</h1>
       <p className="hero-step">{home ? 'Purified still water bottled in Gaborone, in sizes for your day, your home or your whole team.' : page.description}</p>
       <div className="actions hero-step">
@@ -133,7 +133,7 @@ function ProductCard({ product, onOpen }) {
   }
 
   return <article className="product">
-    <div className="product-media"><img src={asset(product.image)} alt={product.name} width="300" height="360" loading="lazy" /></div>
+    <div className="product-media"><img src={asset(product.image)} alt={product.name} width="300" height="360" loading="lazy" decoding="async" /></div>
     <div className="product-body">
       <p className="product-type">{product.type}</p><h3>{product.name}</h3>
       <p className="product-description">{product.description}</p>
@@ -173,7 +173,7 @@ function Home() {
   return <>
     <ClientMarquee />
     <section className="shell section offers-teaser" data-reveal aria-labelledby="offers-teaser-title">
-      <div className="offers-teaser-media"><img src={asset('hero-offers.jpg')} alt="" width="720" height="480" loading="lazy" /></div>
+      <div className="offers-teaser-media"><img src={asset('hero-offers.webp')} alt="" width="720" height="480" loading="lazy" decoding="async" /></div>
       <div className="offers-teaser-copy">
         <p className="eyebrow">What we offer</p>
         <h2 id="offers-teaser-title">Water supply for every kind of demand.</h2>

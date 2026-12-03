@@ -20,7 +20,7 @@ export const catalog = [
     details: 'A sturdy handled jug for stocking kitchens, events and field teams. Easy to pour, store and top up dispensers or coolers.',
   },
   {
-    id: 'dispenser', name: 'Water dispenser with bottle', type: 'Dispenser', category: 'dispensers', image: 'dispenser.jpg',
+    id: 'dispenser', name: 'Water dispenser with bottle', type: 'Dispenser', category: 'dispensers', image: 'dispenser.webp',
     description: 'A bottled-water station for shared spaces. Ask us about the current model.',
     details: 'Floor-standing hot and cold dispenser with a large bottle on top. Built for offices, waiting rooms and staff kitchens. We can advise on bottle supply and placement in Gaborone.',
   },
@@ -30,7 +30,7 @@ export const catalog = [
     details: 'A durable stainless-steel fountain for high-traffic areas. Ask about installation options and which model suits your space.',
   },
   {
-    id: 'purifier', name: 'Five-stage RO purifier', type: 'Purification', category: 'purifiers', image: 'purifier.jpg',
+    id: 'purifier', name: 'Five-stage RO purifier', type: 'Purification', category: 'purifiers', image: 'purifier.webp',
     description: 'Domestic reverse osmosis system. Installation is available in and around Gaborone.',
     details: 'Complete under-sink reverse osmosis kit with multi-stage filtration, storage tank and dedicated faucet. Installation is available in and around Gaborone — enquire for a site visit.',
   },
