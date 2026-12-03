@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { catalog, logos } from './catalog.js';
-import { About, Contact, CustomLabels, Footer, asset } from './Content.jsx';
+import { About, Contact, CustomLabels, Footer, Services, asset } from './Content.jsx';
 import { productEnquiryUrl } from './quote.js';
 import './styles.css';
 import './pages.css';
@@ -119,7 +119,7 @@ function Shop({ featured = false }) {
 }
 
 function Home() {
-  return <><ClientMarquee /><Shop featured /><CustomLabels /><section className="shell section home-story" data-reveal><div><p className="eyebrow">Everyday refreshment</p><h2>Pure water. Pure joy.</h2><p>SplashH₂O is purified still water made for the moments that keep you going — crisp, clean and ready whenever you reach for it.</p><a className="button primary" href={pages.about.href}>Explore our story <span aria-hidden="true">↗</span></a></div><video className="home-story-video" src={asset('splash-moment.mp4')} autoPlay muted loop playsInline poster={asset('factory-3.webp')} aria-label="Woman enjoying SplashH₂O still water" /></section></>;
+  return <><ClientMarquee /><Services /><Shop featured /><CustomLabels /><section className="shell section home-story" data-reveal><div><p className="eyebrow">Everyday refreshment</p><h2>Pure water. Pure joy.</h2><p>SplashH₂O is purified still water made for the moments that keep you going — crisp, clean and ready whenever you reach for it.</p><a className="button primary" href={pages.about.href}>Explore our story <span aria-hidden="true">↗</span></a></div><video className="home-story-video" src={asset('splash-moment.mp4')} autoPlay muted loop playsInline poster={asset('factory-3.webp')} aria-label="Woman enjoying SplashH₂O still water" /></section></>;
 }
 
 export default function App({ current }) {
@@ -145,6 +145,8 @@ export default function App({ current }) {
               gsap.from(target.children, { y: 26, opacity: 0, duration: 0.65, stagger: 0.14, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('home-story')) {
               gsap.from(target.children, { y: 28, opacity: 0, duration: 0.7, stagger: 0.16, ease: 'power2.out', clearProps: 'transform,opacity' });
+            } else if (target.classList.contains('services')) {
+              gsap.from(target.querySelectorAll('.services-heading, .service-item, .services-cta'), { y: 22, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else if (target.classList.contains('factory')) {
               gsap.from(target.querySelectorAll('img'), { y: 18, opacity: 0, scale: 0.97, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' });
             } else {

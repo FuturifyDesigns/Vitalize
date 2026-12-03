@@ -21,6 +21,29 @@ const labelSamples = [
   ['thapelo-olopeng', 'Thapelo Olopeng Foundation'], ['aon', 'Aon'],
 ];
 
+const services = [
+  ['Bulk water supply', 'Large-volume SplashH₂O for organisations that need a steady, reliable supply.'],
+  ['Corporate supply', 'Bottled water for offices, staff kitchens, boardrooms and client meetings.'],
+  ['Events', 'Hydration for conferences, weddings, launches and gatherings of every size.'],
+  ['Wholesale distribution', 'Partner with us to stock SplashH₂O across your wholesale network.'],
+  ['Retail distribution', 'Shelf-ready bottled water for shops, convenience stores and local outlets.'],
+  ['Hotel supply', 'Consistent water for guest rooms, conference centres and hotel food & beverage.'],
+  ['Delivery', 'Scheduled delivery to your door, site or venue in and around Gaborone.'],
+];
+
+export function Services() {
+  return <section id="services" className="shell section services" aria-labelledby="services-title" data-reveal>
+    <div className="services-heading">
+      <div><p className="eyebrow">What we offer</p><h2 id="services-title">Supply that fits your scale.</h2></div>
+      <p>From one-off events to ongoing distribution, we supply and deliver SplashH₂O across Gaborone and beyond.</p>
+    </div>
+    <ul className="services-grid">
+      {services.map(([title, description]) => <li key={title} className="service-item"><h3>{title}</h3><p>{description}</p></li>)}
+    </ul>
+    <a className="button primary services-cta" href="./contact.html#contact-form">Talk to us about supply <span aria-hidden="true">↗</span></a>
+  </section>;
+}
+
 export function CustomLabels() {
   return <section id="branding" className="shell section branding" aria-labelledby="branding-title">
     <div className="branding-inner" data-reveal>
