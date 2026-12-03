@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Prefer the custom domain
+Host: https://vitalize.co.bw
+
+Sitemap: https://vitalize.co.bw/sitemap.xml
